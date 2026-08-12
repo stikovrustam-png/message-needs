@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    container_name: message-need
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      # data.db и uploads/ сохраняются на диске хоста между перезапусками контейнера
+      # (пути соответствуют тому, что задано в api.php: __DIR__.'/data.db' и __DIR__.'/uploads')
+      - ./data:/var/www/html/data
+      - ./uploads:/var/www/html/uploads
+    # Хитрость: чтобы data.db лежал в подпапке ./data на хосте, но код по-прежнему
+    # писал в /var/www/html/data.db — создаём симлинк при старте контейнера
+    entrypoint: >
+      sh -c "
+      mkdir -p /var/www/html/data &&
+      ln -sf /var/www/html/data/data.db /var/www/html/data.db &&
+      apache2-foreground
+      "
